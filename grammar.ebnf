@@ -1,0 +1,30 @@
+﻿program    = expr , EOF ;
+
+expr       = "let" , ident , "=" , expr , "in" , expr
+           | "let" , "fun" , ident , "(" , ident , ")" , "=" , expr , "in" , expr
+           | "if" , expr , "then" , expr , "else" , expr
+           | or_expr ;
+
+or_expr    = and_expr , { "or" , and_expr } ;
+and_expr   = not_expr , { "and" , not_expr } ;
+not_expr   = "not" , not_expr
+           | cmp_expr ;
+
+cmp_expr   = add_expr , [ ( "<" | "==" ) , add_expr ] ;
+add_expr   = mul_expr , { ( "+" | "-" ) , mul_expr } ;
+mul_expr   = unary_expr , { ( "*" | "/" | "%" ) , unary_expr } ;
+unary_expr = "-" , unary_expr
+           | pow_expr ;
+pow_expr   = primary , { "^" , primary } ;
+
+primary    = ident , "(" , expr , ")"
+           | int_lit
+           | "true"
+           | "false"
+           | ident
+           | "(" , expr , ")" ;
+
+ident      = letter , { letter | digit | "_" } ;
+int_lit    = digit , { digit } ;
+letter     = "A".."Z" | "a".."z" ;
+digit      = "0".."9" ;
