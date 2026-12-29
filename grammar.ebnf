@@ -1,30 +1,31 @@
 ﻿program    = expr , EOF ;
 
-expr       = "let" , ident , "=" , expr , "in" , expr
-           | "let" , "fun" , ident , "(" , ident , ")" , "=" , expr , "in" , expr
-           | "if" , expr , "then" , expr , "else" , expr
+expr       = let_expr
+           | fun_expr
+           | if_expr
            | or_expr ;
+
+let_expr   = "let" , ident , "=" , expr , "in" , expr ;
+fun_expr   = "let" , "fun" , ident , "(" , ident , ")" , "=" , expr , "in" , expr ;
+if_expr    = "if" , expr , "then" , expr , "else" , expr ;
 
 or_expr    = and_expr , { "or" , and_expr } ;
 and_expr   = not_expr , { "and" , not_expr } ;
 not_expr   = "not" , not_expr
            | cmp_expr ;
 
-cmp_expr   = add_expr , [ ( "<" | "==" ) , add_expr ] ;
+cmp_expr   = add_expr , [ ( "<" | "==" | "<=" | "!=" ) , add_expr ] ;
 add_expr   = mul_expr , { ( "+" | "-" ) , mul_expr } ;
-mul_expr   = unary_expr , { ( "*" | "/" | "%" ) , unary_expr } ;
-unary_expr = "-" , unary_expr
+mul_expr   = neg_expr , { ( "*" | "/" ) , neg_expr } ;
+neg_expr   = "-" , neg_expr
            | pow_expr ;
-pow_expr   = primary , { "^" , primary } ;
+pow_expr   = primary_expr , { "^" , primary_expr } ;
 
-primary    = ident , "(" , expr , ")"
-           | int_lit
-           | "true"
-           | "false"
-           | ident
-           | "(" , expr , ")" ;
+primary_expr = ident , [ "(" , expr , ")" ]
+             | int_lit
+             | "true"
+             | "false"
+             | "(" , expr , ")" ;
 
 ident      = letter , { letter | digit | "_" } ;
 int_lit    = digit , { digit } ;
-letter     = "A".."Z" | "a".."z" ;
-digit      = "0".."9" ;
