@@ -1,0 +1,30 @@
+=== python minilang.py ast tests/t1_pow_sub.ml ===
+(- (- (^ (^ 2 3) 2) 4) (* 1 3))
+
+=== python minilang.py ast tests/t1_neg_pow.ml ===
+(* (neg (^ 2 2)) 3)
+
+=== python minilang.py ast tests/t1_cmp_logic.ml ===
+(and (<= (+ 1 2) 3) (!= 4 5))
+
+=== python minilang.py ast tests/public/01_arithmetic.ml ===
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+=== python minilang.py ast tests/public/02_let_if.ml ===
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+=== python minilang.py ast tests/public/03_scoping.ml ===
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+=== python minilang.py ast tests/public/04_type_error.ml ===
+(if (< 1 2) 3 false)
+
+=== python minilang.py ast tests/public/05_parse_error.ml ===
+PARSE ERROR at 3:11: expected in
+
+=== python minilang.py ast tests/err_parse_eof.ml ===
+PARSE ERROR at 1:5: expected an expression
+
+=== python minilang.py ast tests/err_parse_cmp.ml ===
+PARSE ERROR at 1:7: expected eof
+
