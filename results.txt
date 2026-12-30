@@ -1,0 +1,350 @@
+=== tests\err_div_zero.ml
+# expect ast: (/ 1 0)
+# expect check: OK
+# expect static: RUNTIME ERROR: division by zero
+# expect dynamic: RUNTIME ERROR: division by zero
+1 / 0
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_div_zero.ml
+(/ 1 0)
+[PASS] expected: (/ 1 0)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\err_div_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\err_div_zero.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\err_div_zero.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+=== tests\err_neg_exponent.ml
+# expect ast: (^ 2 (neg 1))
+# expect check: OK
+# expect static: RUNTIME ERROR: negative exponent
+# expect dynamic: RUNTIME ERROR: negative exponent
+2 ^ (-1)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_neg_exponent.ml
+(^ 2 (neg 1))
+[PASS] expected: (^ 2 (neg 1))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\err_neg_exponent.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\err_neg_exponent.ml --scope=static
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\err_neg_exponent.ml --scope=dynamic
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+=== tests\err_parse_cmp.ml
+1 < 2 < 3
+# expect ast: PARSE ERROR at 1:7
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_parse_cmp.ml
+PARSE ERROR at 1:7: expected eof
+[PASS] expected: PARSE ERROR at 1:7
+
+=== tests\err_parse_eof.ml
+1 + * 2
+# expect ast: PARSE ERROR at 1:5
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_parse_eof.ml
+PARSE ERROR at 1:5: expected an expression
+[PASS] expected: PARSE ERROR at 1:5
+
+=== tests\err_type_arg.ml
+# expect ast: (fun f a a (call f true))
+# expect check: TYPE ERROR: argument of 'f' expects int, got bool
+let fun f(a) = a in f(true)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_type_arg.ml
+(fun f a a (call f true))
+[PASS] expected: (fun f a a (call f true))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\err_type_arg.ml
+TYPE ERROR: argument of 'f' expects int, got bool
+[PASS] expected: TYPE ERROR: argument of 'f' expects int, got bool
+
+=== tests\err_type_return.ml
+# expect ast: (fun f x (< x 1) (call f 0))
+# expect check: TYPE ERROR: body of function 'f' expects int, got bool
+let fun f(x) = x < 1 in f(0)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_type_return.ml
+(fun f x (< x 1) (call f 0))
+[PASS] expected: (fun f x (< x 1) (call f 0))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\err_type_return.ml
+TYPE ERROR: body of function 'f' expects int, got bool
+[PASS] expected: TYPE ERROR: body of function 'f' expects int, got bool
+
+=== tests\err_type_unbound.ml
+# expect ast: (+ y 1)
+# expect check: TYPE ERROR: unbound identifier 'y'
+y + 1
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\err_type_unbound.ml
+(+ y 1)
+[PASS] expected: (+ y 1)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\err_type_unbound.ml
+TYPE ERROR: unbound identifier 'y'
+[PASS] expected: TYPE ERROR: unbound identifier 'y'
+
+=== tests\public\01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\public\01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\public\01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests\public\02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\public\02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\public\02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests\public\03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\public\03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\public\03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\public\03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests\public\04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\public\04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\public\04_type_error.ml
+TYPE ERROR: if branches have different types, int and bool
+[PASS] expected: TYPE ERROR
+
+=== tests\public\05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\public\05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+=== tests\scope_capture.ml
+# expect ast: (let k 10 (fun add n (+ n k) (fun g k (call add 1) (call g 100))))
+# expect check: OK
+# expect static: 11
+# expect dynamic: 101
+# add must see k where defined (10) or where called (100)
+let k = 10 in
+let fun add(n) = n + k in
+let fun g(k) = add(1) in
+g(100)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\scope_capture.ml
+(let k 10 (fun add n (+ n k) (fun g k (call add 1) (call g 100))))
+[PASS] expected: (let k 10 (fun add n (+ n k) (fun g k (call add 1) (call g 100))))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\scope_capture.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\scope_capture.ml --scope=static
+11
+[PASS] expected: 11
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\scope_capture.ml --scope=dynamic
+101
+[PASS] expected: 101
+
+=== tests\scope_redefine.ml
+# expect ast: (fun f x (+ x 1) (fun h y (* (call f y) 2) (fun f x (* x 10) (call h 3))))
+# expect check: OK
+# expect static: 8
+# expect dynamic: 60
+# h calls f, and f is redefined before h is called
+let fun f(x) = x + 1 in
+let fun h(y) = f(y) * 2 in
+let fun f(x) = x * 10 in
+h(3)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\scope_redefine.ml
+(fun f x (+ x 1) (fun h y (* (call f y) 2) (fun f x (* x 10) (call h 3))))
+[PASS] expected: (fun f x (+ x 1) (fun h y (* (call f y) 2) (fun f x (* x 10) (call h 3))))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\scope_redefine.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\scope_redefine.ml --scope=static
+8
+[PASS] expected: 8
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\scope_redefine.ml --scope=dynamic
+60
+[PASS] expected: 60
+
+=== tests\t1_cmp_logic.ml
+# expect ast: (and (<= (+ 1 2) 3) (!= 4 5))
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+1 + 2 <= 3 and 4 != 5
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\t1_cmp_logic.ml
+(and (<= (+ 1 2) 3) (!= 4 5))
+[PASS] expected: (and (<= (+ 1 2) 3) (!= 4 5))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\t1_cmp_logic.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_cmp_logic.ml --scope=static
+true
+[PASS] expected: true
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_cmp_logic.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests\t1_neg_pow.ml
+# expect ast: (* (neg (^ 2 2)) 3)
+# expect check: OK
+# expect static: -12
+# expect dynamic: -12
+-2 ^ 2 * 3
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\t1_neg_pow.ml
+(* (neg (^ 2 2)) 3)
+[PASS] expected: (* (neg (^ 2 2)) 3)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\t1_neg_pow.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_neg_pow.ml --scope=static
+-12
+[PASS] expected: -12
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_neg_pow.ml --scope=dynamic
+-12
+[PASS] expected: -12
+
+=== tests\t1_pow_sub.ml
+# expect ast: (- (- (^ (^ 2 3) 2) 4) (* 1 5))
+# expect check: OK
+# expect static: 55
+# expect dynamic: 55
+2 ^ 3 ^ 2 - 4 - 1 * 5
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\t1_pow_sub.ml
+(- (- (^ (^ 2 3) 2) 4) (* 1 5))
+[PASS] expected: (- (- (^ (^ 2 3) 2) 4) (* 1 5))
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\t1_pow_sub.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_pow_sub.ml --scope=static
+55
+[PASS] expected: 55
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t1_pow_sub.ml --scope=dynamic
+55
+[PASS] expected: 55
+
+=== tests\t2_div_negative.ml
+# expect ast: (/ (- 0 7) 2)
+# expect check: OK
+# expect static: -3
+# expect dynamic: -3
+# division rounds toward zero
+(0 - 7) / 2
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py ast tests\t2_div_negative.ml
+(/ (- 0 7) 2)
+[PASS] expected: (/ (- 0 7) 2)
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py check tests\t2_div_negative.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t2_div_negative.ml --scope=static
+-3
+[PASS] expected: -3
+
+$ C:\Users\Shamika Maduranga\AppData\Local\Python\pythoncore-3.15-64\python.exe minilang.py run tests\t2_div_negative.ml --scope=dynamic
+-3
+[PASS] expected: -3
+
+55/55 passed

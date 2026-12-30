@@ -1,4 +1,4 @@
-﻿program    = expr , EOF ;
+program    = expr , EOF ;
 
 expr       = let_expr
            | fun_expr
@@ -9,17 +9,17 @@ let_expr   = "let" , ident , "=" , expr , "in" , expr ;
 fun_expr   = "let" , "fun" , ident , "(" , ident , ")" , "=" , expr , "in" , expr ;
 if_expr    = "if" , expr , "then" , expr , "else" , expr ;
 
-or_expr    = and_expr , { "or" , and_expr } ;
-and_expr   = not_expr , { "and" , not_expr } ;
+or_expr    = or_expr , "or" , and_expr | and_expr ;
+and_expr   = and_expr , "and" , not_expr | not_expr ;
 not_expr   = "not" , not_expr
            | cmp_expr ;
 
 cmp_expr   = add_expr , [ ( "<" | "==" | "<=" | "!=" ) , add_expr ] ;
-add_expr   = mul_expr , { ( "+" | "-" ) , mul_expr } ;
-mul_expr   = neg_expr , { ( "*" | "/" ) , neg_expr } ;
+add_expr   = add_expr , ( "+" | "-" ) , mul_expr | mul_expr ;
+mul_expr   = mul_expr , ( "*" | "/" ) , neg_expr | neg_expr ;
 neg_expr   = "-" , neg_expr
            | pow_expr ;
-pow_expr   = primary_expr , { "^" , primary_expr } ;
+pow_expr   = pow_expr , "^" , primary_expr | primary_expr ;
 
 primary_expr = ident , [ "(" , expr , ")" ]
              | int_lit
