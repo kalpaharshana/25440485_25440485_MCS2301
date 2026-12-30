@@ -1,11 +1,23 @@
-"""Recursive-descent parser for MiniLang (Task 2) - TO BE WRITTEN.
+"""Recursive-descent parser for MiniLang (Task 2).
 
-The helper methods below handle the token stream and produce parse errors
-in the required format. Write one parse_... method per nonterminal of your
-grammar (grammar.ebnf), and rewrite left-recursive rules as loops
-(left-associative) or right recursion (right-associative).
+Implements the grammar in grammar.ebnf for variant (d1=5, d2=4):
+- ^ is left-associative (d1=5 is odd)
+- unary minus (-e) binds tighter than * / and looser than ^
+- comparisons (<, ==, <=, !=) are non-associative
 """
-from .ast_nodes import Node
+from .ast_nodes import (
+    BinOp,
+    Bool,
+    Call,
+    FunDef,
+    If,
+    Let,
+    Node,
+    Neg,
+    Not,
+    Num,
+    Var,
+)
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -49,13 +61,112 @@ class Parser:
 
     def parse_program(self) -> Node:
         node = self.parse_expr()
-        self.expect("EOF")          # the whole input must be one expression
+        self.expect("EOF")
         return node
 
     def parse_expr(self) -> Node:
-        # TODO: implement your grammar, starting from the lowest-precedence
-        # level (let / if / fun, then or, and, not, comparison, ...).
-        raise NotImplementedError("parser not implemented yet")
+        if self.check("KEYWORD", "let"):
+            self.advance()
+            if self.match("KEYWORD", "fun"):
+                name = self.expect("IDENT").value
+                self.expect("OP", "(")
+                param = self.expect("IDENT").value
+                self.expect("OP", ")")
+                self.expect("OP", "=")
+                body = self.parse_expr()
+                self.expect("KEYWORD", "in")
+                rest = self.parse_expr()
+                return FunDef(name, param, body, rest)
+            name = self.expect("IDENT").value
+            self.expect("OP", "=")
+            value = self.parse_expr()
+            self.expect("KEYWORD", "in")
+            body = self.parse_expr()
+            return Let(name, value, body)
+        if self.match("KEYWORD", "if"):
+            cond = self.parse_expr()
+            self.expect("KEYWORD", "then")
+            then_branch = self.parse_expr()
+            self.expect("KEYWORD", "else")
+            else_branch = self.parse_expr()
+            return If(cond, then_branch, else_branch)
+        return self.parse_or_expr()
+
+    def parse_or_expr(self) -> Node:
+        node = self.parse_and_expr()
+        while self.match("KEYWORD", "or"):
+            right = self.parse_and_expr()
+            node = BinOp("or", node, right)
+        return node
+
+    def parse_and_expr(self) -> Node:
+        node = self.parse_not_expr()
+        while self.match("KEYWORD", "and"):
+            right = self.parse_not_expr()
+            node = BinOp("and", node, right)
+        return node
+
+    def parse_not_expr(self) -> Node:
+        if self.match("KEYWORD", "not"):
+            return Not(self.parse_not_expr())
+        return self.parse_cmp_expr()
+
+    def parse_cmp_expr(self) -> Node:
+        node = self.parse_add_expr()
+        if self.peek().kind == "OP" and self.peek().value in ("<", "==", "<=", "!="):
+            op = self.advance().value
+            right = self.parse_add_expr()
+            node = BinOp(op, node, right)
+        return node
+
+    def parse_add_expr(self) -> Node:
+        node = self.parse_mul_expr()
+        while self.peek().kind == "OP" and self.peek().value in ("+", "-"):
+            op = self.advance().value
+            right = self.parse_mul_expr()
+            node = BinOp(op, node, right)
+        return node
+
+    def parse_mul_expr(self) -> Node:
+        node = self.parse_neg_expr()
+        while self.peek().kind == "OP" and self.peek().value in ("*", "/"):
+            op = self.advance().value
+            right = self.parse_neg_expr()
+            node = BinOp(op, node, right)
+        return node
+
+    def parse_neg_expr(self) -> Node:
+        if self.match("OP", "-"):
+            return Neg(self.parse_neg_expr())
+        return self.parse_pow_expr()
+
+    def parse_pow_expr(self) -> Node:
+        node = self.parse_primary_expr()
+        while self.match("OP", "^"):
+            right = self.parse_primary_expr()
+            node = BinOp("^", node, right)
+        return node
+
+    def parse_primary_expr(self) -> Node:
+        if self.check("INT"):
+            return Num(int(self.advance().value))
+        if self.match("KEYWORD", "true"):
+            return Bool(True)
+        if self.match("KEYWORD", "false"):
+            return Bool(False)
+        if self.check("IDENT"):
+            name = self.advance().value
+            if self.match("OP", "("):
+                arg = self.parse_expr()
+                self.expect("OP", ")")
+                return Call(name, arg)
+            return Var(name)
+        if self.match("OP", "("):
+            expr = self.parse_expr()
+            self.expect("OP", ")")
+            return expr
+        tok = self.peek()
+        raise ParseError(tok.line, tok.col, "an expression")
 
 
 def parse(source: str) -> Node:
